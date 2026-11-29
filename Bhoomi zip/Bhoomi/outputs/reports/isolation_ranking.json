@@ -1,0 +1,286 @@
+{
+  "metadata": {
+    "title": "BHOOMI Teesta Corridor Regional Terrain Isolation Sequence",
+    "study_area": "Teesta River Corridor (Sikkim to North Bengal)",
+    "crs": "EPSG:4326",
+    "vertical_datum": "EGM96 (Orthometric Elevation in Metres)",
+    "scientific_disclaimer": "DEM Elevation & Slope Isolation Susceptibility Order. Evaluates physical terrain vulnerability (low elevation valley floor vs. steep canyon cutoffs). Operational flood and community isolation forecasting additionally requires hydrological rainfall, river discharge, and transport road network graph models.",
+    "total_zones_analyzed": 5
+  },
+  "isolation_sequence": [
+    {
+      "isolation_rank": 1,
+      "isolation_stage": "1st \u2014 Earliest",
+      "zone_id": "zone_1_plains",
+      "zone_name": "Zone 1 \u2014 Lower Teesta Floodplains (Jalpaiguri / Haldibari)",
+      "short_name": "Lower Teesta Floodplains",
+      "key_landmarks": [
+        "Jalpaiguri",
+        "Haldibari",
+        "Maynaguri",
+        "Mekhliganj"
+      ],
+      "bounding_box": {
+        "lat_min": 26.25,
+        "lat_max": 26.68,
+        "lon_min": 88.55,
+        "lon_max": 88.95
+      },
+      "bounds_leaflet": [
+        [
+          26.25,
+          88.55
+        ],
+        [
+          26.68,
+          88.95
+        ]
+      ],
+      "bhoomi_prediction": "isolated_likely",
+      "isolation_mechanism": "Primary alluvial catchment and backwater depression. Low baseline elevation (majority < 100m) and near-zero slope gradients (< 1.5\u00b0) drive rapid, wide-area planar submergence and early transport paralysis during initial river swelling.",
+      "elevation": {
+        "min_m": 40.0,
+        "mean_m": 79.4,
+        "max_m": 130.0,
+        "p10_valley_floor_m": 67.0,
+        "p50_median_m": 78.0,
+        "p90_m": 93.0
+      },
+      "slope": {
+        "mean_deg": 1.8,
+        "median_deg": 1.6,
+        "max_deg": 31.3
+      },
+      "susceptibility_percentages": {
+        "steep_slope_ge_25_pct": 0.0,
+        "slope_ge_15_pct": 0.01,
+        "low_lying_under_150m_pct": 100.0,
+        "hlz_safe_elev_gt_150m_slope_lt_3_pct": 0.0
+      },
+      "spatial_coverage": {
+        "valid_cells": 2229120,
+        "total_cells": 2229120,
+        "area_sq_km": 1903.81
+      }
+    },
+    {
+      "isolation_rank": 2,
+      "isolation_stage": "2nd \u2014 Early",
+      "zone_id": "zone_2_foothill_fan",
+      "zone_name": "Zone 2 \u2014 Terai Foothill Fan & Gorge Mouth (Sevoke / Bagrakote / Gajoldoba)",
+      "short_name": "Terai Foothill Fan & Gorge Mouth",
+      "key_landmarks": [
+        "Sevoke Gorge Mouth",
+        "Bagrakote",
+        "Gajoldoba Barrage",
+        "Malbazar Fan"
+      ],
+      "bounding_box": {
+        "lat_min": 26.75,
+        "lat_max": 26.96,
+        "lon_min": 88.42,
+        "lon_max": 88.65
+      },
+      "bounds_leaflet": [
+        [
+          26.75,
+          88.42
+        ],
+        [
+          26.96,
+          88.65
+        ]
+      ],
+      "bhoomi_prediction": "isolated_likely",
+      "isolation_mechanism": "Alluvial fan debouchment transition zone. Violent torrential runoff escaping the high mountain gorge spills directly across unconfined braided channels, threatening early breach of east-west connectivity (NH-31 / Gajoldoba corridor).",
+      "elevation": {
+        "min_m": 90.0,
+        "mean_m": 272.2,
+        "max_m": 1415.0,
+        "p10_valley_floor_m": 122.0,
+        "p50_median_m": 169.0,
+        "p90_m": 593.0
+      },
+      "slope": {
+        "mean_deg": 10.0,
+        "median_deg": 3.1,
+        "max_deg": 69.7
+      },
+      "susceptibility_percentages": {
+        "steep_slope_ge_25_pct": 15.9,
+        "slope_ge_15_pct": 29.48,
+        "low_lying_under_150m_pct": 36.19,
+        "hlz_safe_elev_gt_150m_slope_lt_3_pct": 19.74
+      },
+      "spatial_coverage": {
+        "valid_cells": 625968,
+        "total_cells": 625968,
+        "area_sq_km": 532.79
+      }
+    },
+    {
+      "isolation_rank": 3,
+      "isolation_stage": "3rd \u2014 High",
+      "zone_id": "zone_3_valley_bottlenecks",
+      "zone_name": "Zone 3 \u2014 Confined River-Valley Bottlenecks (Teesta Bazar / Rangpo / Singtam)",
+      "short_name": "Confined River-Valley Bottlenecks",
+      "key_landmarks": [
+        "Teesta Bazar",
+        "Melli Confluence",
+        "Rangpo Checkpost",
+        "Singtam Riverfront"
+      ],
+      "bounding_box": {
+        "lat_min": 27.02,
+        "lat_max": 27.27,
+        "lon_min": 88.4,
+        "lon_max": 88.58
+      },
+      "bounds_leaflet": [
+        [
+          27.02,
+          88.4
+        ],
+        [
+          27.27,
+          88.58
+        ]
+      ],
+      "bhoomi_prediction": "isolated_likely",
+      "isolation_mechanism": "Deeply incised V-shaped gorge canyon flanked by extreme slopes (\u2265 25\u00b0). Narrow canyon geometry forces river surges to rise rapidly, submerging riverfront settlements and triggering dual road severance on the sole Sikkim lifeline (NH-10).",
+      "elevation": {
+        "min_m": 187.0,
+        "mean_m": 987.3,
+        "max_m": 2635.0,
+        "p10_valley_floor_m": 442.0,
+        "p50_median_m": 940.0,
+        "p90_m": 1604.0
+      },
+      "slope": {
+        "mean_deg": 26.2,
+        "median_deg": 26.1,
+        "max_deg": 70.1
+      },
+      "susceptibility_percentages": {
+        "steep_slope_ge_25_pct": 54.85,
+        "slope_ge_15_pct": 89.59,
+        "low_lying_under_150m_pct": 0.0,
+        "hlz_safe_elev_gt_150m_slope_lt_3_pct": 0.43
+      },
+      "spatial_coverage": {
+        "valid_cells": 582028,
+        "total_cells": 583200,
+        "area_sq_km": 494.12
+      }
+    },
+    {
+      "isolation_rank": 4,
+      "isolation_stage": "4th \u2014 Conditional",
+      "zone_id": "zone_4_alpine_valleys",
+      "zone_name": "Zone 4 \u2014 High Himalayan Alpine Valleys (Mangan / North Sikkim Corridor)",
+      "short_name": "High Himalayan Alpine Valleys",
+      "key_landmarks": [
+        "Mangan District HQ",
+        "Chungthang Confluence",
+        "Lachen-Lachung Gateways"
+      ],
+      "bounding_box": {
+        "lat_min": 27.42,
+        "lat_max": 27.85,
+        "lon_min": 88.45,
+        "lon_max": 88.75
+      },
+      "bounds_leaflet": [
+        [
+          27.42,
+          88.45
+        ],
+        [
+          27.85,
+          88.75
+        ]
+      ],
+      "bhoomi_prediction": "isolated_likely",
+      "isolation_mechanism": "Glaciated high-relief mountain valleys. While situated at high elevation (> 900m), settlements are tightly compressed between precipitous rock walls, leaving severe exposure to glacial lake outburst floods (GLOF) and complete valley wall cutoffs.",
+      "elevation": {
+        "min_m": 578.0,
+        "mean_m": 3172.8,
+        "max_m": 5791.0,
+        "p10_valley_floor_m": 1592.0,
+        "p50_median_m": 3304.0,
+        "p90_m": 4563.0
+      },
+      "slope": {
+        "mean_deg": 30.2,
+        "median_deg": 30.6,
+        "max_deg": 76.7
+      },
+      "susceptibility_percentages": {
+        "steep_slope_ge_25_pct": 69.25,
+        "slope_ge_15_pct": 91.58,
+        "low_lying_under_150m_pct": 0.0,
+        "hlz_safe_elev_gt_150m_slope_lt_3_pct": 0.21
+      },
+      "spatial_coverage": {
+        "valid_cells": 1273304,
+        "total_cells": 1671840,
+        "area_sq_km": 1076.2
+      }
+    },
+    {
+      "isolation_rank": 5,
+      "isolation_stage": "5th \u2014 Last / Safest",
+      "zone_id": "zone_5_midhill_ridges",
+      "zone_name": "Zone 5 \u2014 Broad Mid-Hill Ridges & Elevated Cores (Kalimpong & Gangtok Ridges)",
+      "short_name": "Broad Mid-Hill Ridges & Elevated Cores",
+      "key_landmarks": [
+        "Kalimpong Ridge",
+        "Gangtok Capital Core",
+        "Pedong",
+        "Rumtek Divide"
+      ],
+      "bounding_box": {
+        "lat_min": 27.03,
+        "lat_max": 27.36,
+        "lon_min": 88.58,
+        "lon_max": 88.68
+      },
+      "bounds_leaflet": [
+        [
+          27.03,
+          88.58
+        ],
+        [
+          27.36,
+          88.68
+        ]
+      ],
+      "bhoomi_prediction": "terrain_safe",
+      "isolation_mechanism": "Elevated mountain ridges and drainage divides positioned 1000m+ above the active riverbed. Physically immune to direct flood inundation, containing extensive high-ground refugia and reliable helicopter landing zone (HLZ) emergency platforms.",
+      "elevation": {
+        "min_m": 382.0,
+        "mean_m": 1413.7,
+        "max_m": 2892.0,
+        "p10_valley_floor_m": 862.0,
+        "p50_median_m": 1408.0,
+        "p90_m": 1973.0
+      },
+      "slope": {
+        "mean_deg": 24.2,
+        "median_deg": 23.5,
+        "max_deg": 68.3
+      },
+      "susceptibility_percentages": {
+        "steep_slope_ge_25_pct": 42.92,
+        "slope_ge_15_pct": 87.21,
+        "low_lying_under_150m_pct": 0.0,
+        "hlz_safe_elev_gt_150m_slope_lt_3_pct": 0.13
+      },
+      "spatial_coverage": {
+        "valid_cells": 425545,
+        "total_cells": 427680,
+        "area_sq_km": 361.11
+      }
+    }
+  ]
+}

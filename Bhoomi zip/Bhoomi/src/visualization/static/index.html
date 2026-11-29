@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BHOOMI // 4-Screen Tactical Command Grid</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <style>
+    :root {
+      --bg-dark: #070A0F;
+      --panel-bg: rgba(12, 17, 26, 0.94);
+      --panel-header-bg: rgba(16, 22, 34, 0.96);
+      --panel-border: rgba(255, 255, 255, 0.08);
+      --panel-border-bright: rgba(255, 255, 255, 0.16);
+      --accent-blue: #00A8FF;
+      --accent-cyan: #00E5FF;
+      --accent-orange: #FF6B00;
+      --accent-emerald: #10B981;
+      --accent-amber: #F59E0B;
+      --accent-red: #EF4444;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-sub: #64748B;
+      --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Command Header */
+    header {
+      height: 50px;
+      background: rgba(9, 13, 20, 0.97);
+      border-bottom: 1px solid var(--panel-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      z-index: 1000;
+      backdrop-filter: blur(16px);
+      flex-shrink: 0;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 26px;
+      height: 26px;
+      background: linear-gradient(135deg, var(--accent-blue), #4F46E5);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #FFF;
+      box-shadow: 0 0 14px rgba(0, 168, 255, 0.5);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-title span {
+      color: var(--accent-blue);
+    }
+
+    .brand-subtitle {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-sub);
+      letter-spacing: 0.5px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #38BDF8;
+      background: rgba(0, 168, 255, 0.1);
+      border: 1px solid rgba(0, 168, 255, 0.25);
+      border-radius: 12px;
+      padding: 2px 7px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background-color: #00E5FF;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #00E5FF;
+      animation: pulse 2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
+    /* Header Nav & Controls */
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .header-nav::-webkit-scrollbar { display: none; }
+
+    .nav-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 3px 5px;
+      border-radius: 7px;
+      border: 1px solid var(--panel-border);
+    }
+
+    .nav-btn-group-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      font-weight: 700;
+      padding: 0 4px;
+    }
+
+    .btn-pill {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+    }
+
+    .btn-pill.active {
+      background: rgba(0, 168, 255, 0.18);
+      color: #38BDF8;
+      border-color: rgba(0, 168, 255, 0.4);
+    }
+
+    /* Action Buttons in Header */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .action-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--panel-border-bright);
+    }
+
+    .action-btn.btn-sync-active {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #34D399;
+    }
+
+    .action-btn.btn-sync-off {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #F87171;
+    }
+
+    .action-btn.btn-back-grid {
+      background: linear-gradient(135deg, rgba(0, 168, 255, 0.3), rgba(79, 70, 229, 0.3));
+      border: 1px solid var(--accent-cyan);
+      color: #FFF;
+      font-weight: 800;
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.3);
+      animation: pulseBorder 2.5s infinite;
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 8px rgba(0, 229, 255, 0.2); }
+      50% { box-shadow: 0 0 16px rgba(0, 229, 255, 0.6); }
+    }
+
+    /* Scientific Disclaimer Banner Pill */
+    .scientific-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: #94A3B8;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 3px 8px;
+    }
+
+    /* 4-Screen Workspace Grid */
+    #workspace {
+      flex: 1;
+      width: 100vw;
+      height: calc(100vh - 50px - 40px);
+      position: relative;
+      background: #04060A;
+      overflow: hidden;
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      width: 100%;
+      height: 100%;
+      gap: 3px;
+      background: #020306;
+      transition: all 0.2s ease;
+    }
+
+    /* Expansion Modes: One screen takes full 100% viewport */
+    .grid-container.expanded-panel-1 #panel-1,
+    .grid-container.expanded-panel-2 #panel-2,
+    .grid-container.expanded-panel-3 #panel-3,
+    .grid-container.expanded-panel-4 #panel-4 {
+      grid-column: 1 / -1 !important;
+      grid-row: 1 / -1 !important;
+      display: flex !important;
+      z-index: 25;
+    }
+
+    .grid-container.expanded-panel-1 .command-panel:not(#panel-1),
+    .grid-container.expanded-panel-2 .command-panel:not(#panel-2),
+    .grid-container.expanded-panel-3 .command-panel:not(#panel-3),
+    .grid-container.expanded-panel-4 .command-panel:not(#panel-4) {
+      display: none !important;
+    }
+
+    /* Individual Panel Shell */
+    .command-panel {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: #080C14;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      min-height: 0;
+      min-width: 0;
+    }
+
+    /* Panel Top Bar */
+    .panel-header {
+      height: 35px;
+      background: var(--panel-header-bg);
+      border-bottom: 1px solid var(--panel-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      z-index: 100;
+      flex-shrink: 0;
+      gap: 8px;
+      backdrop-filter: blur(12px);
+    }
+
+    .panel-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .panel-badge {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-baseline {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34D399;
+    }
+
+    .badge-monsoon {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #FBBF24;
+    }
+
+    .badge-severe {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #F87171;
+    }
+
+    .badge-custom {
+      background: rgba(0, 168, 255, 0.18);
+      border: 1px solid rgba(0, 168, 255, 0.5);
+      color: #38BDF8;
+    }
+
+    .panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    /* Submerged Telemetry Badge */
+    .panel-telemetry {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.4);
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      white-space: nowrap;
+    }
+
+    .panel-telemetry strong {
+      color: #38BDF8;
+      font-weight: 700;
+    }
+
+    .panel-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Opacity Slider */
+    .opacity-control {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-sub);
+    }
+
+    .opacity-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 55px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .opacity-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(0, 229, 255, 0.6);
+    }
+
+    /* Panel Expand Button */
+    .panel-expand-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--panel-border);
+      color: var(--text-muted);
+      font-size: 12px;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .panel-expand-btn:hover {
+      background: rgba(0, 168, 255, 0.2);
+      border-color: var(--accent-blue);
+      color: #FFF;
+      box-shadow: 0 0 8px rgba(0, 168, 255, 0.4);
+    }
+
+    /* Map View Container */
+    .map-container {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      position: relative;
+      background: #090C12;
+    }
+
+    .map-view {
+      width: 100%;
+      height: 100%;
+      background: #080B10;
+    }
+
+    /* Custom Leaflet Zoom styling */
+    .leaflet-control-zoom {
+      border: 1px solid var(--panel-border) !important;
+      border-radius: 6px !important;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6) !important;
+    }
+    .leaflet-control-zoom a {
+      background: rgba(14, 20, 30, 0.92) !important;
+      color: var(--text-main) !important;
+      border-bottom: 1px solid var(--panel-border) !important;
+      backdrop-filter: blur(8px);
+      width: 24px !important;
+      height: 24px !important;
+      line-height: 24px !important;
+      font-size: 12px !important;
+    }
+    .leaflet-control-zoom a:hover {
+      background: rgba(0, 168, 255, 0.25) !important;
+      color: var(--accent-cyan) !important;
+    }
+
+    /* Screen 4 Sandbox Interactive Controls Dock / Overlay */
+    .sandbox-dock {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      background: rgba(11, 16, 26, 0.94);
+      border: 1px solid rgba(0, 168, 255, 0.35);
+      border-radius: 8px;
+      padding: 8px 12px;
+      z-index: 500;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sandbox-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .surge-slider-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .surge-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      white-space: nowrap;
+    }
+
+    .surge-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 6px;
+      background: linear-gradient(90deg, #10B981 0%, #F59E0B 40%, #EF4444 85%, #8B5CF6 100%);
+      border-radius: 3px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .surge-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #FFF;
+      border: 2px solid var(--accent-blue);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--accent-cyan);
+    }
+
+    .surge-val-display {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: #FFF;
+      background: rgba(0, 168, 255, 0.2);
+      border: 1px solid rgba(0, 168, 255, 0.4);
+      border-radius: 4px;
+      padding: 2px 6px;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .sandbox-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-sandbox {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--panel-border);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-sandbox:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--panel-border-bright);
+    }
+
+    .btn-sandbox.active {
+      background: rgba(0, 168, 255, 0.25);
+      border-color: var(--accent-cyan);
+      color: #FFF;
+    }
+
+    .btn-surge-play {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34D399;
+    }
+    .btn-surge-play.playing {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #FBBF24;
+    }
+
+    /* Sandbox Checkboxes */
+    .sandbox-layers {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-ui);
+      font-size: 10px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .layer-chk {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .layer-chk input[type="checkbox"] {
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    /* Bottom Settlement Dock */
+    #settlementDock {
+      height: 40px;
+      background: rgba(9, 13, 20, 0.98);
+      border-top: 1px solid var(--panel-border);
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      z-index: 1000;
+      flex-shrink: 0;
+    }
+    #settlementDock::-webkit-scrollbar { display: none; }
+
+    .dock-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding-right: 6px;
+      border-right: 1px solid var(--panel-border);
+      white-space: nowrap;
+    }
+
+    .settlement-pill {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--panel-border);
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .settlement-pill:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border-color: var(--panel-border-bright);
+    }
+
+    .settlement-pill.active {
+      background: rgba(0, 168, 255, 0.2);
+      border-color: var(--accent-blue);
+      color: #38BDF8;
+      box-shadow: 0 0 10px rgba(0, 168, 255, 0.3);
+    }
+
+    .settlement-elev {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-sub);
+    }
+
+    /* Floating 30m Point Inspector Card */
+    #pointInspector {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 320px;
+      background: rgba(11, 16, 26, 0.94);
+      border: 1px solid var(--panel-border-bright);
+      border-radius: 10px;
+      backdrop-filter: blur(16px);
+      z-index: 600;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .inspector-header {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--panel-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .inspector-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inspector-close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .inspector-close-btn:hover { color: var(--text-main); }
+
+    .inspector-body {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .inspector-stat {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 6px 8px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .inspector-stat-label {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      color: var(--text-sub);
+      text-transform: uppercase;
+    }
+
+    .inspector-stat-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .inspector-matrix-title {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .matrix-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      padding: 2px 4px;
+      border-radius: 3px;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .status-safe { color: #34D399; font-weight: 700; }
+    .status-submerged { color: #F87171; font-weight: 700; }
+
+    /* Transect Cross-Section Drawer / Modal */
+    #transectModal {
+      position: absolute;
+      bottom: 50px;
+      left: 14px;
+      right: 14px;
+      max-width: 900px;
+      margin: 0 auto;
+      background: rgba(11, 16, 26, 0.96);
+      border: 1px solid var(--accent-cyan);
+      border-radius: 10px;
+      padding: 12px 14px;
+      z-index: 650;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.8);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .transect-presets {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .transect-preset-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--panel-border);
+      color: var(--text-muted);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .transect-preset-btn:hover {
+      background: rgba(0, 168, 255, 0.2);
+      color: #FFF;
+    }
+
+    #transectCanvas {
+      width: 100%;
+      height: 160px;
+      background: #070A0F;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: block;
+    }
+
+    .transect-telemetry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Dynamic Local Isolation Sequence Drawer */
+    #isolationDrawer {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 380px;
+      max-height: calc(100% - 24px);
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border-bright);
+      border-radius: 12px;
+      backdrop-filter: blur(20px);
+      z-index: 600;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.8);
+      overflow: hidden;
+    }
+
+    .isolation-header {
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--panel-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .isolation-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-orange);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .isolation-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 480px;
+    }
+
+    .iso-card {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .iso-card:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(0, 168, 255, 0.4);
+    }
+
+    .iso-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .iso-rank {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+    }
+
+    .iso-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .iso-badge {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .badge-comp {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #F87171;
+    }
+
+    .badge-ok {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34D399;
+    }
+
+    .iso-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-sub);
+    }
+
+    /* Loading Overlay */
+    #loadingOverlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 6, 10, 0.95);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 2000;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top-color: var(--accent-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #38BDF8;
+    }
+
+    /* Shortcuts helper pill */
+    .shortcuts-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      color: var(--text-sub);
+      padding: 0 4px;
+    }
+    .kbd-key {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 3px;
+      padding: 1px 4px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Global Command Header -->
+  <header>
+    <div class="brand-group">
+      <div class="brand-logo">B</div>
+      <div class="brand-text">
+        <div class="brand-title">BHOOMI <span>// 4-SCREEN TACTICAL COMMAND GRID</span></div>
+        <div class="brand-subtitle">TEESTA CORRIDOR SRTM 30m TERRAIN INTELLIGENCE</div>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span>LIVE SRTM 30m</span>
+      </div>
+    </div>
+
+    <!-- Sector Jumps & Synchronizer -->
+    <div class="header-nav">
+      <div class="nav-btn-group">
+        <span class="nav-btn-group-label">SECTOR:</span>
+        <button class="btn-pill active" onclick="flyToSector('corridor')">Full Corridor</button>
+        <button class="btn-pill" onclick="flyToSector('north_sikkim')">North Sikkim</button>
+        <button class="btn-pill" onclick="flyToSector('gangtok_rangpo')">Gangtok–Rangpo</button>
+        <button class="btn-pill" onclick="flyToSector('sevoke_kalimpong')">Sevoke–Kalimpong</button>
+        <button class="btn-pill" onclick="flyToSector('siliguri_jalpaiguri')">Siliguri–Jalpaiguri</button>
+      </div>
+
+      <div class="nav-btn-group">
+        <span class="nav-btn-group-label">BASEMAP:</span>
+        <button class="btn-pill active" id="baseBtn-sat" onclick="switchAllBasemaps('satellite')">Satellite</button>
+        <button class="btn-pill" id="baseBtn-topo" onclick="switchAllBasemaps('topo')">OpenTopo</button>
+        <button class="btn-pill" id="baseBtn-dark" onclick="switchAllBasemaps('dark')">Dark Matter</button>
+      </div>
+    </div>
+
+    <!-- Global Actions -->
+    <div class="header-actions">
+      <!-- Sync Toggle Button -->
+      <button class="action-btn btn-sync-active" id="syncMapsBtn" onclick="toggleMapSync()" title="Toggle Lockstep Map Pan/Zoom Synchronization">
+        <span>🔄</span> <span id="syncMapsText">SYNC MAPS: ON</span>
+      </button>
+
+      <!-- Back to 4-Screen Grid Button (Shown in Fullscreen Expand Mode) -->
+      <button class="action-btn btn-back-grid" id="backToGridBtn" style="display: none;" onclick="collapseToGrid()" title="Restore 2×2 Command Grid View (Esc)">
+        <span>⊞</span> <span>BACK TO 4-GRID (ESC)</span>
+      </button>
+
+      <!-- Export GeoJSON Button -->
+      <a href="/terrain/export-geojson" download="bhoomi_teesta_settlements.geojson" class="action-btn" title="Download Standard RFC-7946 GeoJSON FeatureCollection">
+        <span>💾</span> <span>GEOJSON</span>
+      </a>
+
+      <!-- Scientific Honesty Pill -->
+      <div class="scientific-pill" title="Bathtub inundation sensitivity order from 30m DEM. Full flood forecast requires dynamic rainfall & river discharge.">
+        <span>⚖️ DEM Water-Level Rise Sensitivity (Elevation-Only Simulation)</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 4-Screen Command Workspace -->
+  <div id="workspace">
+
+    <!-- 2×2 Grid Container -->
+    <div class="grid-container" id="gridContainer">
+
+      <!-- Panel 1: Normal Baseline (+0m) -->
+      <div class="command-panel" id="panel-1">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-badge badge-baseline">1. BASELINE</span>
+            <span class="panel-title">NORMAL RIVER CHANNEL (+0m)</span>
+          </div>
+          <div class="panel-telemetry">
+            <span>Submerged:</span>
+            <strong id="area-1">0.0 km² (0.0%)</strong>
+          </div>
+          <div class="panel-controls">
+            <div class="opacity-control" title="Raster Overlay Opacity">
+              <span>Op:</span>
+              <input type="range" class="opacity-slider" min="0" max="100" value="75" oninput="setPanelOpacity(0, this.value)">
+            </div>
+            <button class="panel-expand-btn" id="expandBtn-1" onclick="toggleExpand(1)" title="Expand Fullscreen (⛶)">⛶</button>
+          </div>
+        </div>
+        <div class="map-container">
+          <div id="map" class="map-view"></div>
+        </div>
+      </div>
+
+      <!-- Panel 2: During Monsoon (+6m) -->
+      <div class="command-panel" id="panel-2">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-badge badge-monsoon">2. MONSOON</span>
+            <span class="panel-title">MONSOON SURGE (+6m)</span>
+          </div>
+          <div class="panel-telemetry">
+            <span>Submerged:</span>
+            <strong id="area-2">Calculating...</strong>
+          </div>
+          <div class="panel-controls">
+            <div class="opacity-control" title="Raster Overlay Opacity">
+              <span>Op:</span>
+              <input type="range" class="opacity-slider" min="0" max="100" value="75" oninput="setPanelOpacity(1, this.value)">
+            </div>
+            <button class="panel-expand-btn" id="expandBtn-2" onclick="toggleExpand(2)" title="Expand Fullscreen (⛶)">⛶</button>
+          </div>
+        </div>
+        <div class="map-container">
+          <div id="map-2" class="map-view"></div>
+        </div>
+      </div>
+
+      <!-- Panel 3: Severe Flooded (+18m) -->
+      <div class="command-panel" id="panel-3">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-badge badge-severe">3. SEVERE</span>
+            <span class="panel-title">SEVERE FLOODED (+18m)</span>
+          </div>
+          <div class="panel-telemetry">
+            <span>Submerged:</span>
+            <strong id="area-3">Calculating...</strong>
+          </div>
+          <div class="panel-controls">
+            <div class="opacity-control" title="Raster Overlay Opacity">
+              <span>Op:</span>
+              <input type="range" class="opacity-slider" min="0" max="100" value="75" oninput="setPanelOpacity(2, this.value)">
+            </div>
+            <button class="panel-expand-btn" id="expandBtn-3" onclick="toggleExpand(3)" title="Expand Fullscreen (⛶)">⛶</button>
+          </div>
+        </div>
+        <div class="map-container">
+          <div id="map-3" class="map-view"></div>
+        </div>
+      </div>
+
+      <!-- Panel 4: Analyze Yourself (Custom Sandbox) -->
+      <div class="command-panel" id="panel-4">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-badge badge-custom">4. CUSTOM LAB</span>
+            <span class="panel-title">ANALYZE YOURSELF (SANDBOX)</span>
+          </div>
+          <div class="panel-telemetry">
+            <span>Submerged:</span>
+            <strong id="area-4">Calculating...</strong>
+          </div>
+          <div class="panel-controls">
+            <div class="opacity-control" title="Raster Overlay Opacity">
+              <span>Op:</span>
+              <input type="range" class="opacity-slider" min="0" max="100" value="80" oninput="setPanelOpacity(3, this.value)">
+            </div>
+            <button class="panel-expand-btn" id="expandBtn-4" onclick="toggleExpand(4)" title="Expand Fullscreen (⛶)">⛶</button>
+          </div>
+        </div>
+        <div class="map-container">
+          <div id="map-4" class="map-view"></div>
+
+          <!-- Sandbox Interactive Controls Dock -->
+          <div class="sandbox-dock" id="sandboxDock">
+            <div class="sandbox-row">
+              <div class="surge-slider-group">
+                <span class="surge-label">WATER RISE:</span>
+                <input type="range" id="waterRiseSlider" class="surge-slider" min="0" max="30" step="0.5" value="6.0" oninput="onCustomWaterRiseChange(this.value)">
+                <span class="surge-val-display" id="waterRiseVal">+6.0m</span>
+              </div>
+
+              <div class="sandbox-btn-group">
+                <button class="btn-sandbox btn-surge-play" id="playSurgeBtn" onclick="togglePlaySurge()" title="Animate Progressive Water-Rise Surge (Spacebar)">
+                  <span>▶</span> <span>PLAY SURGE</span>
+                </button>
+                <button class="btn-sandbox" id="speedSurgeBtn" onclick="toggleSurgeSpeed()" title="Playback Speed">1x</button>
+                <button class="btn-sandbox" onclick="resetSurgeZero()" title="Reset Water Rise to 0m Datum">↺ RESET</button>
+              </div>
+            </div>
+
+            <div class="sandbox-row">
+              <!-- Layer Toggles -->
+              <div class="sandbox-layers">
+                <label class="layer-chk" title="Toggle Hypsometric Elevation Tint">
+                  <input type="checkbox" id="chkRelief" checked onchange="toggleLayer('relief', this.checked)"> Relief Tint
+                </label>
+                <label class="layer-chk" title="Toggle DEM Water Inundation Pool">
+                  <input type="checkbox" id="chkWater" checked onchange="toggleLayer('water', this.checked)"> Water Pool
+                </label>
+                <label class="layer-chk" title="Highlight Steep Valley Walls (>= 25°)">
+                  <input type="checkbox" id="chkSteep" checked onchange="toggleLayer('steep', this.checked)"> Steep Hazard (≥25°)
+                </label>
+                <label class="layer-chk" title="Highlight Safe Evacuation High-Ground Flats (Elev > 150m, Slope < 3°)">
+                  <input type="checkbox" id="chkHlz" onchange="toggleLayer('hlz', this.checked)"> Safe Flats (HLZ)
+                </label>
+              </div>
+
+              <!-- Extra Feature Drawers -->
+              <div class="sandbox-btn-group">
+                <button class="btn-sandbox" id="btnTransect" onclick="toggleTransectModal()" title="2D Gorge Elevation Cross-Section Profile (Key: T)">
+                  <span>📐</span> <span>TRANSECT</span>
+                </button>
+                <button class="btn-sandbox" id="btnIsoDrawer" onclick="toggleIsolationDrawer()" title="Dynamic Sub-Sector Isolation Sequence (Key: I)">
+                  <span>📋</span> <span>ISOLATION SEQ</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Floating 30m Point Terrain Inspector -->
+    <div id="pointInspector" style="display: none;">
+      <div class="inspector-header">
+        <div class="inspector-title">
+          <span>🎯</span> <span>30m TERRAIN INSPECTOR</span>
+        </div>
+        <button class="inspector-close-btn" onclick="closeInspector()">✕</button>
+      </div>
+      <div class="inspector-body">
+        <div style="font-size: 11px; font-weight: 700; color: #FFF;" id="inspLocation">Siliguri Region</div>
+        <div style="font-family: var(--font-mono); font-size: 9px; color: var(--text-sub);" id="inspCoords">26.7271°N, 88.3953°E</div>
+
+        <div class="inspector-grid">
+          <div class="inspector-stat">
+            <span class="inspector-stat-label">Elevation</span>
+            <span class="inspector-stat-val" id="inspElev">118 m</span>
+          </div>
+          <div class="inspector-stat">
+            <span class="inspector-stat-label">Slope</span>
+            <span class="inspector-stat-val" id="inspSlope">1.1 °</span>
+          </div>
+          <div class="inspector-stat">
+            <span class="inspector-stat-label">Relief</span>
+            <span class="inspector-stat-val" id="inspRelief">4 m</span>
+          </div>
+          <div class="inspector-stat">
+            <span class="inspector-stat-label">Terrain Zone</span>
+            <span class="inspector-stat-val" id="inspZone" style="font-size: 10px;">Plains</span>
+          </div>
+        </div>
+
+        <div class="inspector-matrix-title">INUNDATION MATRIX (ALL 4 SCREENS):</div>
+        <div class="matrix-row">
+          <span>1. Baseline (+0m):</span>
+          <span class="status-safe" id="inspStatus1">SAFE / DRY</span>
+        </div>
+        <div class="matrix-row">
+          <span>2. Monsoon (+6m):</span>
+          <span id="inspStatus2">SUBMERGED</span>
+        </div>
+        <div class="matrix-row">
+          <span>3. Severe (+18m):</span>
+          <span id="inspStatus3">SUBMERGED</span>
+        </div>
+        <div class="matrix-row">
+          <span>4. Custom Rise:</span>
+          <span id="inspStatus4">SUBMERGED</span>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px; font-family: var(--font-mono); font-size: 9px;">
+          <span style="color: var(--text-sub);">BHOOMI PREDICTION:</span>
+          <span id="inspBhoomiTag" style="font-weight: 800; color: #38BDF8;">ISOLATED_LIKELY</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2D Cross-Section Transect Drawer / Modal -->
+    <div id="transectModal">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>📐</span> <span id="transectTitle">2D TEESTA VALLEY ELEVATION TRANSECT</span>
+        </div>
+        <div class="transect-presets">
+          <span style="font-family: var(--font-mono); font-size: 9px; color: var(--text-sub);">PRESETS:</span>
+          <button class="transect-preset-btn" onclick="loadTransectPreset('sevoke')">Sevoke Gorge</button>
+          <button class="transect-preset-btn" onclick="loadTransectPreset('teesta_bazar')">Teesta Bazar</button>
+          <button class="transect-preset-btn" onclick="loadTransectPreset('rangpo')">Rangpo Valley</button>
+          <button class="transect-preset-btn" onclick="loadTransectPreset('jalpaiguri')">Jalpaiguri</button>
+          <button class="btn-sandbox" id="drawTransectBtn" onclick="startDrawTransect()" style="margin-left: 6px;">✏️ DRAW MAP TRANSECT</button>
+          <button class="inspector-close-btn" onclick="toggleTransectModal()" style="margin-left: 8px;">✕</button>
+        </div>
+      </div>
+
+      <canvas id="transectCanvas"></canvas>
+
+      <div class="transect-telemetry">
+        <div>Span: <strong id="trDist">0.0 km</strong> | Valley Floor: <strong id="trMinE">0 m</strong> | Crest: <strong id="trMaxE">0 m</strong> | Relief: <strong id="trRelief">0 m</strong></div>
+        <div id="trInundationStatus" style="color: var(--accent-cyan);">Submerged Cross-Section: <strong>0 m (0.0%)</strong></div>
+      </div>
+    </div>
+
+    <!-- Dynamic Sub-Sector Isolation Sequence Drawer -->
+    <div id="isolationDrawer">
+      <div class="isolation-header">
+        <div class="isolation-title">
+          <span>📋</span> <span id="isoDrawerTitle">LOCAL MICRO-SECTOR ISOLATION</span>
+        </div>
+        <button class="inspector-close-btn" onclick="toggleIsolationDrawer()">✕</button>
+      </div>
+      <div style="padding: 6px 12px; background: rgba(0,0,0,0.2); font-family: var(--font-mono); font-size: 9px; color: var(--text-sub); display: flex; justify-content: space-between;">
+        <span id="isoTargetCenter">Target: Siliguri (10km × 10km)</span>
+        <span style="color: var(--accent-cyan);" id="isoRankOrder">1st → 9th Isolation Order</span>
+      </div>
+      <div class="isolation-list" id="isoCardList">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+    <!-- Loading Screen Overlay -->
+    <div id="loadingOverlay">
+      <div class="spinner"></div>
+      <div class="loading-text">INITIALIZING 4-SCREEN TACTICAL COMMAND GRID...</div>
+      <div style="font-family: var(--font-mono); font-size: 10px; color: var(--text-sub);">Processing SRTM 30m Rasters & Syncing 4 Leaflet Instances</div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Settlement Switcher Dock -->
+  <div id="settlementDock">
+    <div class="dock-label">SETTLEMENTS:</div>
+    <div class="settlement-pill active" id="dock-jalpaiguri" onclick="focusSettlement('jalpaiguri')">
+      <span>Jalpaiguri</span> <span class="settlement-elev">85m</span>
+    </div>
+    <div class="settlement-pill" id="dock-siliguri" onclick="focusSettlement('siliguri')">
+      <span>Siliguri</span> <span class="settlement-elev">118m</span>
+    </div>
+    <div class="settlement-pill" id="dock-sevoke" onclick="focusSettlement('sevoke')">
+      <span>Sevoke</span> <span class="settlement-elev">210m</span>
+    </div>
+    <div class="settlement-pill" id="dock-bagrakote" onclick="focusSettlement('bagrakote')">
+      <span>Bagrakote</span> <span class="settlement-elev">245m</span>
+    </div>
+    <div class="settlement-pill" id="dock-teesta_bazar" onclick="focusSettlement('teesta_bazar')">
+      <span>Teesta Bazar</span> <span class="settlement-elev">220m</span>
+    </div>
+    <div class="settlement-pill" id="dock-kalimpong" onclick="focusSettlement('kalimpong')">
+      <span>Kalimpong</span> <span class="settlement-elev">1250m</span>
+    </div>
+    <div class="settlement-pill" id="dock-rangpo" onclick="focusSettlement('rangpo')">
+      <span>Rangpo</span> <span class="settlement-elev">330m</span>
+    </div>
+    <div class="settlement-pill" id="dock-singtam" onclick="focusSettlement('singtam')">
+      <span>Singtam</span> <span class="settlement-elev">380m</span>
+    </div>
+    <div class="settlement-pill" id="dock-gangtok" onclick="focusSettlement('gangtok')">
+      <span>Gangtok</span> <span class="settlement-elev">1650m</span>
+    </div>
+    <div class="settlement-pill" id="dock-mangan" onclick="focusSettlement('mangan')">
+      <span>Mangan</span> <span class="settlement-elev">950m</span>
+    </div>
+
+    <!-- Keyboard Shortcuts legend -->
+    <div class="shortcuts-bar">
+      <span>Shortcuts:</span>
+      <span><span class="kbd-key">1</span>–<span class="kbd-key">4</span> Expand</span>
+      <span><span class="kbd-key">Esc</span> 4-Grid</span>
+      <span><span class="kbd-key">Space</span> Surge</span>
+      <span><span class="kbd-key">T</span> Transect</span>
+      <span><span class="kbd-key">I</span> Isolation</span>
+      <span><span class="kbd-key">S</span> Sync</span>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <script>
+    // State Architecture
+    const maps = [];
+    const overlays = [null, null, null, null];
+    const tileLayers = [[], [], [], []];
+    const inspectMarkers = [null, null, null, null];
+    const settlementGroups = [null, null, null, null];
+    const transectLayers = [null, null, null, null];
+    const sectorHighlightLayers = [null, null, null, null];
+
+    let currentBasemap = 'satellite';
+    let syncMapsEnabled = true;
+    let isSyncing = false;
+    let expandedPanel = null; // null or 1, 2, 3, 4
+
+    let panelOpacities = [0.75, 0.75, 0.75, 0.80];
+    let customWaterRise = 6.0;
+    let isSurgePlaying = false;
+    let surgeTimer = null;
+    let surgeSpeed = 1; // 1x or 2x
+
+    const customLayers = {
+      relief: true,
+      water: true,
+      steep: true,
+      hlz: false
+    };
+
+    let simData = null;
+    let activeSettlement = 'jalpaiguri';
+    let activeCoordinate = { lat: 26.5400, lon: 88.7200, name: 'Jalpaiguri' };
+    let localIsolationData = null;
+
+    // Transect state
+    let transectDrawActive = false;
+    let transectPoints = [];
+    let currentTransectData = null;
+    let transectScrubMarker = null;
+
+    const TRANSECT_PRESETS = {
+      sevoke: { name: 'Sevoke Gorge (NH-10 Chokepoint)', lat1: 26.8780, lon1: 88.4600, lat2: 26.8920, lon2: 88.4850 },
+      teesta_bazar: { name: 'Teesta Bazar Canyon (Bridge Crossing)', lat1: 27.0580, lon1: 88.4180, lat2: 27.0720, lon2: 88.4380 },
+      rangpo: { name: 'Rangpo River Valley (Sikkim Border)', lat1: 27.1700, lon1: 88.5200, lat2: 27.1840, lon2: 88.5440 },
+      jalpaiguri: { name: 'Jalpaiguri Plain (Alluvial Channel)', lat1: 26.5300, lon1: 88.7050, lat2: 26.5500, lon2: 88.7350 }
+    };
+
+    const SECTOR_COORDS = {
+      corridor: { bounds: [[26.10, 87.70], [28.10, 89.10]] },
+      north_sikkim: { center: [27.55, 88.55], zoom: 11 },
+      gangtok_rangpo: { center: [27.25, 88.55], zoom: 12 },
+      sevoke_kalimpong: { center: [26.98, 88.46], zoom: 12 },
+      siliguri_jalpaiguri: { center: [26.63, 88.58], zoom: 11 }
+    };
+
+    // Offscreen Canvas for Fast Raster Generation
+    const offCanvas = document.createElement('canvas');
+    const offCtx = offCanvas.getContext('2d');
+
+    // 1. Initialize Application
+    async function init() {
+      try {
+        // Initialize 4 Leaflet Maps
+        for (let i = 0; i < 4; i++) {
+          const mapId = i === 0 ? 'map' : 'map-' + (i + 1);
+          const m = L.map(mapId, {
+            zoomControl: false,
+            attributionControl: false
+          }).setView([27.00, 88.45], 9);
+
+          L.control.zoom({ position: 'bottomright' }).addTo(m);
+
+          // Tile Layers
+          const satImg = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18 });
+          const satLbl = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18 });
+          const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17 });
+          const dark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 });
+
+          // Start with Satellite
+          satImg.addTo(m);
+          satLbl.addTo(m);
+
+          tileLayers[i] = { satImg, satLbl, topo, dark };
+          settlementGroups[i] = L.layerGroup().addTo(m);
+          transectLayers[i] = L.layerGroup().addTo(m);
+          sectorHighlightLayers[i] = L.layerGroup().addTo(m);
+
+          // Attach synchronization
+          attachMapSync(m, i);
+
+          // Attach click inspection
+          m.on('click', (e) => handleMapClick(e, i));
+
+          maps.push(m);
+        }
+
+        // Fetch Simulation Grid from Backend
+        const res = await fetch('/simulation/grid');
+        if (!res.ok) throw new Error('Simulation grid endpoint error: ' + res.status);
+        simData = await res.json();
+
+        offCanvas.width = simData.grid_meta.width;
+        offCanvas.height = simData.grid_meta.height;
+
+        // Render Rasters on all 4 screens
+        renderAllFourOverlays();
+
+        // Fit corridor bounds
+        const corridorBounds = simData.grid_meta.bounds_leaflet || [[26.10, 87.70], [28.10, 89.10]];
+        maps.forEach(m => m.fitBounds(corridorBounds, { padding: [15, 15] }));
+
+        // Build Settlement Markers on all 4 screens
+        buildSettlementMarkers();
+
+        // Setup Transect Canvas interaction
+        initTransectCanvas();
+
+        // Setup Global Keyboard Shortcuts
+        setupKeyboardShortcuts();
+
+        // Inspect initial settlement (Jalpaiguri)
+        focusSettlement('jalpaiguri');
+
+        // Hide loading
+        document.getElementById('loadingOverlay').style.display = 'none';
+
+        // Trigger size invalidation to guarantee crisp rendering
+        setTimeout(() => maps.forEach(m => m.invalidateSize()), 150);
+
+      } catch (err) {
+        console.error('Initialization error:', err);
+        document.querySelector('.loading-text').innerText = 'ERROR LOADING RASTER DATA: ' + err.message;
+        document.querySelector('.spinner').style.borderTopColor = '#EF4444';
+      }
+    }
+
+    // 2. Map Synchronization Engine
+    function attachMapSync(sourceMap, sourceIdx) {
+      const onMove = () => {
+        if (!syncMapsEnabled || isSyncing) return;
+        isSyncing = true;
+        const center = sourceMap.getCenter();
+        const zoom = sourceMap.getZoom();
+        for (let j = 0; j < 4; j++) {
+          if (j !== sourceIdx && maps[j]) {
+            maps[j].setView(center, zoom, { animate: false });
+          }
+        }
+        isSyncing = false;
+      };
+      sourceMap.on('move', onMove);
+    }
+
+    function toggleMapSync() {
+      syncMapsEnabled = !syncMapsEnabled;
+      const btn = document.getElementById('syncMapsBtn');
+      const text = document.getElementById('syncMapsText');
+      if (syncMapsEnabled) {
+        btn.className = 'action-btn btn-sync-active';
+        text.innerText = 'SYNC MAPS: ON';
+        // Align all to map-1
+        if (maps[0]) {
+          const c = maps[0].getCenter();
+          const z = maps[0].getZoom();
+          maps.forEach((m, idx) => { if (idx !== 0) m.setView(c, z, { animate: false }); });
+        }
+      } else {
+        btn.className = 'action-btn btn-sync-off';
+        text.innerText = 'SYNC: INDEPENDENT';
+      }
+    }
+
+    // 3. Basemap Switcher across all 4 screens
+    function switchAllBasemaps(type) {
+      currentBasemap = type;
+      ['sat', 'topo', 'dark'].forEach(k => {
+        const btn = document.getElementById('baseBtn-' + k);
+        if (btn) btn.classList.remove('active');
+      });
+      const activeBtn = document.getElementById('baseBtn-' + (type === 'satellite' ? 'sat' : type));
+      if (activeBtn) activeBtn.classList.add('active');
+
+      for (let i = 0; i < 4; i++) {
+        const m = maps[i];
+        const layers = tileLayers[i];
+        m.removeLayer(layers.satImg);
+        m.removeLayer(layers.satLbl);
+        m.removeLayer(layers.topo);
+        m.removeLayer(layers.dark);
+
+        if (type === 'satellite') {
+          m.addLayer(layers.satImg);
+          m.addLayer(layers.satLbl);
+        } else if (type === 'topo') {
+          m.addLayer(layers.topo);
+        } else if (type === 'dark') {
+          m.addLayer(layers.dark);
+        }
+        // Ensure raster stays above
+        if (overlays[i]) overlays[i].bringToFront();
+      }
+    }
+
+    // 4. Sector Navigation
+    function flyToSector(sectorId) {
+      document.querySelectorAll('.header-nav .nav-btn-group:first-child .btn-pill').forEach(b => b.classList.remove('active'));
+      if (event && event.target) event.target.classList.add('active');
+
+      const sec = SECTOR_COORDS[sectorId];
+      if (!sec) return;
+
+      if (sec.bounds) {
+        maps.forEach(m => m.fitBounds(sec.bounds, { padding: [15, 15] }));
+      } else {
+        maps.forEach(m => m.setView(sec.center, sec.zoom, { animate: true }));
+      }
+    }
+
+    // 5. Expand Fullscreen & Collapse to 4-Grid
+    function toggleExpand(panelNum) {
+      if (expandedPanel === panelNum) {
+        collapseToGrid();
+      } else {
+        expandPanel(panelNum);
+      }
+    }
+
+    function expandPanel(panelNum) {
+      expandedPanel = panelNum;
+      const container = document.getElementById('gridContainer');
+      container.className = 'grid-container expanded-panel-' + panelNum;
+
+      document.getElementById('backToGridBtn').style.display = 'inline-flex';
+
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById('expandBtn-' + i);
+        if (btn) {
+          btn.innerHTML = (i === panelNum) ? '⊞' : '⛶';
+          btn.title = (i === panelNum) ? 'Collapse to 4-Grid (Esc)' : 'Expand Fullscreen (⛶)';
+        }
+      }
+
+      setTimeout(() => {
+        if (maps[panelNum - 1]) maps[panelNum - 1].invalidateSize();
+      }, 60);
+    }
+
+    function collapseToGrid() {
+      expandedPanel = null;
+      const container = document.getElementById('gridContainer');
+      container.className = 'grid-container';
+
+      document.getElementById('backToGridBtn').style.display = 'none';
+
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById('expandBtn-' + i);
+        if (btn) {
+          btn.innerHTML = '⛶';
+          btn.title = 'Expand Fullscreen (⛶)';
+        }
+      }
+
+      setTimeout(() => {
+        maps.forEach(m => m && m.invalidateSize());
+      }, 60);
+    }
+
+    // 6. Opacity Control for Each Panel
+    function setPanelOpacity(panelIdx, val) {
+      const op = val / 100;
+      panelOpacities[panelIdx] = op;
+      if (overlays[panelIdx]) {
+        overlays[panelIdx].setOpacity(op);
+      }
+    }
+
+    // 7. Raster Generation Engine
+    function generateRasterData(waterRise, layersConfig) {
+      if (!simData) return null;
+
+      const width = simData.grid_meta.width;
+      const height = simData.grid_meta.height;
+      const totalCells = width * height;
+      const elev = simData.arrays.elevation;
+      const slope = simData.arrays.slope;
+      const vDiff = simData.arrays.valley_diff;
+
+      const imgData = offCtx.createImageData(width, height);
+      const data32 = new Uint32Array(imgData.data.buffer);
+
+      let submergedCount = 0;
+      let validCount = 0;
+
+      const showRelief = layersConfig.relief !== false;
+      const showWater = layersConfig.water !== false && waterRise > 0;
+      const showSteep = layersConfig.steep === true;
+      const showHlz = layersConfig.hlz === true;
+
+      for (let i = 0; i < totalCells; i++) {
+        const h = elev[i];
+        if (h === -9999 || isNaN(h)) {
+          data32[i] = 0;
+          continue;
+        }
+        validCount++;
+        const s = slope[i];
+        const vd = vDiff[i];
+
+        let r = 0, g = 0, b = 0, a = 0;
+
+        // Hypsometric Relief Tint
+        if (showRelief) {
+          if (h < 150) { r = 20; g = 80; b = 45; a = 140; }
+          else if (h < 600) { r = 110; g = 135; b = 35; a = 150; }
+          else if (h < 1500) { r = 180; g = 120; b = 40; a = 160; }
+          else if (h < 3000) { r = 155; g = 80; b = 50; a = 175; }
+          else if (h < 5000) { r = 130; g = 140; b = 165; a = 190; }
+          else { r = 230; g = 240; b = 255; a = 210; }
+
+          if (s > 2) {
+            const hillshade = Math.round((s / 45) * 22);
+            r = Math.max(0, Math.min(255, r + hillshade));
+            g = Math.max(0, Math.min(255, g + hillshade));
+            b = Math.max(0, Math.min(255, b + hillshade));
+          }
+          if (s > 20) {
+            const dark = Math.min(60, (s - 20) * 1.5);
+            r = Math.max(0, r - dark);
+            g = Math.max(0, g - dark);
+            b = Math.max(0, b - dark);
+          }
+        }
+
+        // Safe High Ground Flats (Elev > 150m, Slope < 3°)
+        if (showHlz && h > 150 && s < 3.0) {
+          r = 16; g = 185; b = 129; a = 215;
+        }
+
+        // Steep Slope Hazard (>= 25°)
+        if (showSteep && s >= 25.0) {
+          r = 255; g = 107; b = 0; a = 200;
+        }
+
+        // DEM Inundation Sensitivity (Water rise above local thalweg)
+        if (showWater && vd <= waterRise && h < 2500) {
+          submergedCount++;
+          r = 0; g = 168; b = 255; a = 230;
+        }
+
+        data32[i] = (a << 24) | (b << 16) | (g << 8) | r;
+      }
+
+      offCtx.putImageData(imgData, 0, 0);
+      const dataUrl = offCanvas.toDataURL();
+
+      const cellArea = simData.grid_meta.cell_area_sq_km || 0.0847;
+      const subAreaKm2 = submergedCount * cellArea;
+      const totalAreaKm2 = validCount * cellArea;
+      const pct = totalAreaKm2 > 0 ? (subAreaKm2 / totalAreaKm2) * 100 : 0;
+
+      return { dataUrl, subAreaKm2, pct };
+    }
+
+    function renderAllFourOverlays() {
+      const bounds = simData.grid_meta.bounds_leaflet || [[26.10, 87.70], [28.10, 89.10]];
+
+      // Panel 1: Normal Baseline (+0m)
+      const res1 = generateRasterData(0.0, { relief: true, water: false, steep: false, hlz: true });
+      applyOverlayToPanel(0, res1, bounds);
+      document.getElementById('area-1').innerText = `0.0 km² (0.0%)`;
+
+      // Panel 2: Monsoon (+6m)
+      const res2 = generateRasterData(6.0, { relief: true, water: true, steep: true, hlz: false });
+      applyOverlayToPanel(1, res2, bounds);
+      document.getElementById('area-2').innerText = `${res2.subAreaKm2.toFixed(1)} km² (${res2.pct.toFixed(1)}%)`;
+
+      // Panel 3: Severe (+18m)
+      const res3 = generateRasterData(18.0, { relief: true, water: true, steep: true, hlz: false });
+      applyOverlayToPanel(2, res3, bounds);
+      document.getElementById('area-3').innerText = `${res3.subAreaKm2.toFixed(1)} km² (${res3.pct.toFixed(1)}%)`;
+
+      // Panel 4: Custom Sandbox
+      updatePanel4Overlay();
+    }
+
+    function updatePanel4Overlay() {
+      if (!simData) return;
+      const bounds = simData.grid_meta.bounds_leaflet || [[26.10, 87.70], [28.10, 89.10]];
+      const res4 = generateRasterData(customWaterRise, customLayers);
+      applyOverlayToPanel(3, res4, bounds);
+
+      document.getElementById('area-4').innerText = `${res4.subAreaKm2.toFixed(1)} km² (${res4.pct.toFixed(1)}%)`;
+      document.getElementById('waterRiseVal').innerText = `+${customWaterRise.toFixed(1)}m`;
+
+      // Update Transect Chart if open
+      if (currentTransectData) renderTransectChart();
+
+      // Update Isolation Badges if open
+      updateIsolationBadges();
+    }
+
+    function applyOverlayToPanel(idx, renderRes, bounds) {
+      if (!renderRes) return;
+      if (!overlays[idx]) {
+        overlays[idx] = L.imageOverlay(renderRes.dataUrl, bounds, {
+          opacity: panelOpacities[idx],
+          interactive: false,
+          zIndex: 10
+        }).addTo(maps[idx]);
+      } else {
+        overlays[idx].setUrl(renderRes.dataUrl);
+        overlays[idx].setOpacity(panelOpacities[idx]);
+      }
+    }
+
+    // 8. Custom Sandbox Controls
+    function onCustomWaterRiseChange(val) {
+      customWaterRise = parseFloat(val);
+      updatePanel4Overlay();
+    }
+
+    function toggleLayer(layerKey, isChecked) {
+      customLayers[layerKey] = isChecked;
+      updatePanel4Overlay();
+    }
+
+    function togglePlaySurge() {
+      if (isSurgePlaying) {
+        pauseSurge();
+      } else {
+        playSurge();
+      }
+    }
+
+    function playSurge() {
+      isSurgePlaying = true;
+      const btn = document.getElementById('playSurgeBtn');
+      btn.className = 'btn-sandbox btn-surge-play playing';
+      btn.innerHTML = '<span>⏸</span> <span>PAUSE</span>';
+
+      const interval = surgeSpeed === 2 ? 80 : 160;
+      clearInterval(surgeTimer);
+      surgeTimer = setInterval(() => {
+        if (customWaterRise >= 30.0) {
+          pauseSurge();
+          return;
+        }
+        customWaterRise = Math.min(30.0, +(customWaterRise + 0.5).toFixed(1));
+        document.getElementById('waterRiseSlider').value = customWaterRise;
+        updatePanel4Overlay();
+      }, interval);
+    }
+
+    function pauseSurge() {
+      isSurgePlaying = false;
+      clearInterval(surgeTimer);
+      const btn = document.getElementById('playSurgeBtn');
+      btn.className = 'btn-sandbox btn-surge-play';
+      btn.innerHTML = '<span>▶</span> <span>PLAY SURGE</span>';
+    }
+
+    function toggleSurgeSpeed() {
+      surgeSpeed = surgeSpeed === 1 ? 2 : 1;
+      document.getElementById('speedSurgeBtn').innerText = surgeSpeed + 'x';
+      if (isSurgePlaying) {
+        pauseSurge();
+        playSurge();
+      }
+    }
+
+    function resetSurgeZero() {
+      pauseSurge();
+      customWaterRise = 0.0;
+      document.getElementById('waterRiseSlider').value = 0.0;
+      updatePanel4Overlay();
+    }
+
+    // 9. Settlement Management & Bottom Dock
+    function buildSettlementMarkers() {
+      if (!simData || !simData.landmarks) return;
+
+      simData.landmarks.forEach(lm => {
+        for (let i = 0; i < 4; i++) {
+          const marker = L.circleMarker([lm.lat, lm.lon], {
+            radius: 5,
+            color: '#38BDF8',
+            fillColor: '#00A8FF',
+            fillOpacity: 0.85,
+            weight: 1.5
+          }).addTo(settlementGroups[i]);
+
+          marker.bindTooltip(`<strong>${lm.name}</strong><br>Elev: ${lm.elev}m`, {
+            direction: 'top',
+            className: 'settlement-tooltip'
+          });
+
+          marker.on('click', () => focusSettlement(lm.id));
+        }
+      });
+    }
+
+    function focusSettlement(settlementId) {
+      activeSettlement = settlementId;
+      document.querySelectorAll('.settlement-pill').forEach(p => p.classList.remove('active'));
+      const activePill = document.getElementById('dock-' + settlementId);
+      if (activePill) activePill.classList.add('active');
+
+      const lm = simData ? simData.landmarks.find(l => l.id === settlementId) : null;
+      if (lm) {
+        activeCoordinate = { lat: lm.lat, lon: lm.lon, name: lm.name };
+        maps.forEach(m => m.setView([lm.lat, lm.lon], 13, { animate: true }));
+        updateInspectionMarker(lm.lat, lm.lon);
+        fetchPointInspection(lm.lat, lm.lon, lm.name);
+        fetchLocalIsolation(lm.lat, lm.lon, lm.name);
+      }
+    }
+
+    // 10. Map Click & 30m Point Inspector
+    function handleMapClick(e, mapIdx) {
+      if (transectDrawActive) {
+        handleTransectClick(e.latlng);
+        return;
+      }
+      const lat = e.latlng.lat;
+      const lon = e.latlng.lng;
+      activeCoordinate = { lat, lon, name: `Location (${lat.toFixed(3)}°, ${lon.toFixed(3)}°)` };
+      updateInspectionMarker(lat, lon);
+      fetchPointInspection(lat, lon, activeCoordinate.name);
+      fetchLocalIsolation(lat, lon, activeCoordinate.name);
+    }
+
+    function updateInspectionMarker(lat, lon) {
+      for (let i = 0; i < 4; i++) {
+        if (inspectMarkers[i]) {
+          inspectMarkers[i].setLatLng([lat, lon]);
+        } else {
+          inspectMarkers[i] = L.circleMarker([lat, lon], {
+            radius: 7,
+            color: '#00E5FF',
+            fillColor: '#00E5FF',
+            fillOpacity: 0.75,
+            weight: 2
+          }).addTo(maps[i]);
+        }
+      }
+    }
+
+    async function fetchPointInspection(lat, lon, name) {
+      try {
+        const res = await fetch(`/terrain/point?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        const card = document.getElementById('pointInspector');
+        card.style.display = 'flex';
+
+        document.getElementById('inspLocation').innerText = name || data.zone_classification || 'Point Target';
+        document.getElementById('inspCoords').innerText = `${lat.toFixed(4)}°N, ${lon.toFixed(4)}°E`;
+        document.getElementById('inspElev').innerText = `${data.elevation_m} m`;
+        document.getElementById('inspSlope').innerText = `${data.slope_deg} °`;
+        document.getElementById('inspRelief').innerText = `${data.local_relief_m || 5} m`;
+        document.getElementById('inspZone').innerText = data.zone_classification || 'Corridor';
+
+        // Inundation matrix check based on local valley floor difference
+        const vDiff = data.local_relief_m || 4;
+        updateMatrixRow('inspStatus1', 0.0, vDiff);
+        updateMatrixRow('inspStatus2', 6.0, vDiff);
+        updateMatrixRow('inspStatus3', 18.0, vDiff);
+        updateMatrixRow('inspStatus4', customWaterRise, vDiff);
+
+        const bhoomiTag = document.getElementById('inspBhoomiTag');
+        const isIsolated = (vDiff <= customWaterRise && data.elevation_m < 2500);
+        bhoomiTag.innerText = isIsolated ? 'ISOLATED_LIKELY' : 'TERRAIN_SAFE';
+        bhoomiTag.style.color = isIsolated ? '#EF4444' : '#10B981';
+
+      } catch (err) {
+        console.warn('Point inspection fetch error:', err);
+      }
+    }
+
+    function updateMatrixRow(elementId, riseM, vDiff) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      if (vDiff <= riseM) {
+        el.className = 'status-submerged';
+        el.innerText = `SUBMERGED (+${riseM.toFixed(1)}m)`;
+      } else {
+        el.className = 'status-safe';
+        el.innerText = `SAFE / DRY (+${(vDiff - riseM).toFixed(1)}m margin)`;
+      }
+    }
+
+    function closeInspector() {
+      document.getElementById('pointInspector').style.display = 'none';
+    }
+
+    // 11. Dynamic Local Sub-Sector Isolation Sequence
+    async function fetchLocalIsolation(lat, lon, name) {
+      try {
+        const res = await fetch(`/terrain/local-isolation?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&name=${encodeURIComponent(name || 'Target')}&radius_km=5.0`);
+        if (!res.ok) return;
+        localIsolationData = await res.json();
+        renderIsolationList();
+      } catch (err) {
+        console.warn('Local isolation fetch error:', err);
+      }
+    }
+
+    function toggleIsolationDrawer() {
+      const drawer = document.getElementById('isolationDrawer');
+      const isVisible = drawer.style.display === 'flex';
+      drawer.style.display = isVisible ? 'none' : 'flex';
+      document.getElementById('btnIsoDrawer').classList.toggle('active', !isVisible);
+      if (!isVisible && localIsolationData) renderIsolationList();
+    }
+
+    function renderIsolationList() {
+      if (!localIsolationData) return;
+      const list = document.getElementById('isoCardList');
+      list.innerHTML = '';
+
+      document.getElementById('isoTargetCenter').innerText = `Target: ${localIsolationData.location_name} (10km × 10km)`;
+
+      const sectors = localIsolationData.local_isolation_sequence || [];
+      sectors.forEach((sec, idx) => {
+        const isCompromised = sec.critical_rise_m <= customWaterRise;
+        const card = document.createElement('div');
+        card.className = 'iso-card';
+        card.innerHTML = `
+          <div class="iso-card-top">
+            <span class="iso-rank">#${idx + 1} • ${sec.sector_name}</span>
+            <span class="iso-badge ${isCompromised ? 'badge-comp' : 'badge-ok'}">
+              ${isCompromised ? `COMPROMISED (+${sec.critical_rise_m}m)` : `SAFE (+${sec.critical_rise_m}m)`}
+            </span>
+          </div>
+          <div class="iso-meta">
+            <span>Elev: ${sec.mean_elevation_m}m</span>
+            <span>Slope: ${sec.mean_slope_deg}°</span>
+            <span>Relief: ${sec.local_relief_m}m</span>
+            <span style="color: ${sec.bhoomi_prediction === 'isolated_likely' ? '#F87171' : '#34D399'}; font-weight: 700;">
+              ${sec.bhoomi_prediction}
+            </span>
+          </div>
+        `;
+
+        card.onmouseenter = () => highlightSectorBBox(sec.bounds);
+        card.onmouseleave = () => clearSectorHighlight();
+        list.appendChild(card);
+      });
+    }
+
+    function updateIsolationBadges() {
+      if (document.getElementById('isolationDrawer').style.display === 'flex') {
+        renderIsolationList();
+      }
+    }
+
+    function highlightSectorBBox(bounds) {
+      if (!bounds) return;
+      const bbox = [[bounds.min_lat, bounds.min_lon], [bounds.max_lat, bounds.max_lon]];
+      for (let i = 0; i < 4; i++) {
+        sectorHighlightLayers[i].clearLayers();
+        L.rectangle(bbox, {
+          color: '#00E5FF',
+          weight: 2,
+          fillColor: '#00E5FF',
+          fillOpacity: 0.15,
+          dashArray: '4, 4'
+        }).addTo(sectorHighlightLayers[i]);
+      }
+    }
+
+    function clearSectorHighlight() {
+      for (let i = 0; i < 4; i++) {
+        sectorHighlightLayers[i].clearLayers();
+      }
+    }
+
+    // 12. 2D Elevation Transect Cross-Section Tool
+    function toggleTransectModal() {
+      const modal = document.getElementById('transectModal');
+      const isVisible = modal.style.display === 'flex';
+      modal.style.display = isVisible ? 'none' : 'flex';
+      document.getElementById('btnTransect').classList.toggle('active', !isVisible);
+      if (!isVisible && !currentTransectData) {
+        loadTransectPreset('sevoke');
+      }
+    }
+
+    async function loadTransectPreset(presetKey) {
+      const p = TRANSECT_PRESETS[presetKey];
+      if (!p) return;
+      document.getElementById('transectTitle').innerText = `2D TRANSECT: ${p.name}`;
+      await fetchAndPlotTransect(p.lat1, p.lon1, p.lat2, p.lon2, p.name);
+    }
+
+    function startDrawTransect() {
+      transectDrawActive = true;
+      transectPoints = [];
+      const btn = document.getElementById('drawTransectBtn');
+      btn.innerText = 'CLICK POINT A ON MAP...';
+      btn.classList.add('active');
+    }
+
+    function handleTransectClick(latlng) {
+      transectPoints.push(latlng);
+      const btn = document.getElementById('drawTransectBtn');
+      if (transectPoints.length === 1) {
+        btn.innerText = 'CLICK POINT B ON MAP...';
+        // Add Marker A on maps
+        for (let i = 0; i < 4; i++) {
+          transectLayers[i].clearLayers();
+          L.circleMarker(latlng, { radius: 6, color: '#38BDF8', fillColor: '#38BDF8', fillOpacity: 1 }).addTo(transectLayers[i]);
+        }
+      } else if (transectPoints.length === 2) {
+        transectDrawActive = false;
+        btn.innerText = '✏️ DRAW MAP TRANSECT';
+        btn.classList.remove('active');
+        const p1 = transectPoints[0];
+        const p2 = transectPoints[1];
+        fetchAndPlotTransect(p1.lat, p1.lng, p2.lat, p2.lng, 'Custom Cross-Section');
+      }
+    }
+
+    async function fetchAndPlotTransect(lat1, lon1, lat2, lon2, label) {
+      try {
+        const res = await fetch(`/terrain/transect?lat1=${lat1.toFixed(5)}&lon1=${lon1.toFixed(5)}&lat2=${lat2.toFixed(5)}&lon2=${lon2.toFixed(5)}&samples=120`);
+        if (!res.ok) throw new Error('Transect endpoint error: ' + res.status);
+        currentTransectData = await res.json();
+
+        // Draw line on maps
+        for (let i = 0; i < 4; i++) {
+          transectLayers[i].clearLayers();
+          L.polyline([[lat1, lon1], [lat2, lon2]], { color: '#00E5FF', weight: 2.5, dashArray: '5, 5' }).addTo(transectLayers[i]);
+          L.circleMarker([lat1, lon1], { radius: 5, color: '#10B981', fillColor: '#10B981', fillOpacity: 1 }).addTo(transectLayers[i]).bindTooltip('A');
+          L.circleMarker([lat2, lon2], { radius: 5, color: '#EF4444', fillColor: '#EF4444', fillOpacity: 1 }).addTo(transectLayers[i]).bindTooltip('B');
+        }
+
+        renderTransectChart();
+      } catch (err) {
+        console.error('Transect plot error:', err);
+      }
+    }
+
+    function renderTransectChart() {
+      if (!currentTransectData) return;
+      const canvas = document.getElementById('transectCanvas');
+      if (!canvas) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = 160 * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.resetTransform && ctx.resetTransform();
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = 160;
+      const profile = currentTransectData.profile || [];
+      const sum = currentTransectData.transect_summary || {};
+
+      const padL = 40, padR = 20, padT = 16, padB = 22;
+      const chartW = Math.max(10, w - padL - padR);
+      const chartH = Math.max(10, h - padT - padB);
+
+      const minE = Math.max(0, sum.min_elevation_m - 15);
+      const thalweg = sum.thalweg_elevation_m || sum.min_elevation_m;
+      const waterElev = thalweg + customWaterRise;
+      const maxE = Math.max(sum.max_elevation_m + 12, waterElev + 10);
+      const spanE = Math.max(20, maxE - minE);
+      const totalDist = sum.total_distance_km || 1;
+
+      function getX(dist) { return padL + (dist / totalDist) * chartW; }
+      function getY(elev) { return padT + chartH - ((elev - minE) / spanE) * chartH; }
+
+      // Clear Canvas
+      ctx.fillStyle = '#070A0F';
+      ctx.fillRect(0, 0, w, h);
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#64748B';
+      ctx.font = '9px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+
+      for (let g = 0; g <= 3; g++) {
+        const eVal = minE + (g / 3) * spanE;
+        const gy = getY(eVal);
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(padL + chartW, gy);
+        ctx.stroke();
+        ctx.fillText(Math.round(eVal) + 'm', padL - 4, gy + 3);
+      }
+
+      if (profile.length < 2) return;
+
+      // Terrain Polygon Fill
+      const grad = ctx.createLinearGradient(0, padT, 0, padT + chartH);
+      grad.addColorStop(0, 'rgba(30, 41, 59, 0.95)');
+      grad.addColorStop(1, '#080C14');
+
+      ctx.beginPath();
+      ctx.moveTo(getX(profile[0].distance_km), padT + chartH);
+      for (let i = 0; i < profile.length; i++) {
+        ctx.lineTo(getX(profile[i].distance_km), getY(profile[i].elevation_m));
+      }
+      ctx.lineTo(getX(profile[profile.length - 1].distance_km), padT + chartH);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Terrain Outline
+      ctx.beginPath();
+      for (let i = 0; i < profile.length; i++) {
+        const px = getX(profile[i].distance_km);
+        const py = getY(profile[i].elevation_m);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+
+      // Waterline & Inundation Shading
+      let submergedCount = 0;
+      if (customWaterRise > 0.05) {
+        const waterY = getY(waterElev);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(getX(profile[0].distance_km), padT + chartH);
+        for (let i = 0; i < profile.length; i++) {
+          ctx.lineTo(getX(profile[i].distance_km), getY(profile[i].elevation_m));
+        }
+        ctx.lineTo(getX(profile[profile.length - 1].distance_km), padT + chartH);
+        ctx.closePath();
+        ctx.clip();
+
+        ctx.fillStyle = 'rgba(0, 168, 255, 0.4)';
+        ctx.fillRect(padL, waterY, chartW, (padT + chartH) - waterY);
+        ctx.restore();
+
+        // Waterline
+        ctx.beginPath();
+        ctx.moveTo(padL, waterY);
+        ctx.lineTo(padL + chartW, waterY);
+        ctx.strokeStyle = '#00E5FF';
+        ctx.lineWidth = 2.0;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        for (let i = 0; i < profile.length; i++) {
+          if (profile[i].elevation_m <= waterElev) submergedCount++;
+        }
+      }
+
+      // Update Telemetry
+      document.getElementById('trDist').innerText = `${sum.total_distance_km.toFixed(1)} km`;
+      document.getElementById('trMinE').innerText = `${sum.min_elevation_m} m`;
+      document.getElementById('trMaxE').innerText = `${sum.max_elevation_m} m`;
+      document.getElementById('trRelief').innerText = `${sum.relief_amplitude_m} m`;
+
+      const subWidthM = Math.round((submergedCount / profile.length) * totalDist * 1000);
+      const subPct = ((submergedCount / profile.length) * 100).toFixed(1);
+      document.getElementById('trInundationStatus').innerHTML = `Water Rise +${customWaterRise.toFixed(1)}m: Submerged <strong>~${subWidthM}m (${subPct}%)</strong>`;
+    }
+
+    function initTransectCanvas() {
+      const canvas = document.getElementById('transectCanvas');
+      if (!canvas) return;
+
+      canvas.addEventListener('mousemove', (e) => {
+        if (!currentTransectData || !currentTransectData.profile) return;
+        const rect = canvas.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const padL = 40, padR = 20;
+        const chartW = rect.width - padL - padR;
+
+        if (mouseX < padL || mouseX > padL + chartW) return;
+        const frac = (mouseX - padL) / chartW;
+        const prof = currentTransectData.profile;
+        const idx = Math.min(prof.length - 1, Math.max(0, Math.round(frac * (prof.length - 1))));
+        const pt = prof[idx];
+
+        // Scrub marker on maps
+        for (let i = 0; i < 4; i++) {
+          if (!transectScrubMarker) {
+            transectScrubMarker = L.circleMarker([pt.lat, pt.lon], {
+              radius: 6,
+              color: '#F59E0B',
+              fillColor: '#F59E0B',
+              fillOpacity: 1,
+              weight: 2
+            }).addTo(transectLayers[i]);
+          } else {
+            transectScrubMarker.setLatLng([pt.lat, pt.lon]);
+          }
+        }
+      });
+
+      canvas.addEventListener('mouseleave', () => {
+        if (transectScrubMarker) {
+          for (let i = 0; i < 4; i++) {
+            transectLayers[i].removeLayer(transectScrubMarker);
+          }
+          transectScrubMarker = null;
+        }
+      });
+    }
+
+    // 13. Global Keyboard Shortcuts
+    function setupKeyboardShortcuts() {
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+        switch (e.key) {
+          case '1': expandPanel(1); break;
+          case '2': expandPanel(2); break;
+          case '3': expandPanel(3); break;
+          case '4': expandPanel(4); break;
+          case 'Escape': collapseToGrid(); break;
+          case ' ':
+            e.preventDefault();
+            togglePlaySurge();
+            break;
+          case 't':
+          case 'T':
+            toggleTransectModal();
+            break;
+          case 'i':
+          case 'I':
+            toggleIsolationDrawer();
+            break;
+          case 's':
+          case 'S':
+            toggleMapSync();
+            break;
+          case 'r':
+          case 'R':
+            flyToSector('corridor');
+            break;
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        maps.forEach(m => m && m.invalidateSize());
+        if (currentTransectData) renderTransectChart();
+      });
+    }
+
+    // Run on startup
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

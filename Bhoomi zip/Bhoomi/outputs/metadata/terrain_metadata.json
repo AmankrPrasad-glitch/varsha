@@ -1,0 +1,133 @@
+{
+  "project": "BHOOMI",
+  "module": "Terrain & Elevation Intelligence",
+  "dataset_source": "USGS SRTM 1 Arc-Second Global (Version 3 / SRTMGL1)",
+  "study_area": {
+    "name": "Teesta River Corridor (Sikkim to North Bengal)",
+    "description": "Cross-border trans-Himalayan corridor covering North Bengal plains up to North Sikkim high peaks",
+    "bounding_box_wgs84": {
+      "west_lon": 87.70,
+      "south_lat": 26.10,
+      "east_lon": 89.10,
+      "north_lat": 28.10
+    },
+    "total_corridor_area_sq_km": 28627.61,
+    "valid_pixel_count": 33696439
+  },
+  "spatial_reference": {
+    "primary_crs": "EPSG:4326 (WGS 84 Geographic 2D)",
+    "projected_calculation_crs": "EPSG:32645 (WGS 84 / UTM Zone 45N - used for metric slope gradient computation)",
+    "raster_dimensions": {
+      "width_columns": 5040,
+      "height_rows": 7200,
+      "total_cells": 36288000
+    },
+    "pixel_resolution": {
+      "x_degrees": 0.000277777777778,
+      "y_degrees": 0.000277777777778,
+      "nominal_ground_spacing_metres": "~30.8m at latitude 27°N"
+    },
+    "nodata_sentinel": -32767.0
+  },
+  "raw_inputs": {
+    "tile_count": 9,
+    "tiles_directory": "data/raw/srtm/downloaded_tiles/",
+    "unique_tiles_used": [
+      "n26_e087_1arc_v3.tif",
+      "n26_e088_1arc_v3.tif",
+      "n26_e089_1arc_v3.tif",
+      "n27_e087_1arc_v3 (1).tif",
+      "n27_e088_1arc_v3.tif",
+      "n27_e089_1arc_v3 (1).tif",
+      "n28_e087_1arc_v3.tif",
+      "n28_e088_1arc_v3.tif",
+      "n28_e089_1arc_v3.tif"
+    ],
+    "duplicate_tiles_skipped": [
+      "n26_e088_1arc_v3 (1).tif",
+      "n26_e088_1arc_v3 (2).tif",
+      "n26_e089_1arc_v3 (1).tif"
+    ]
+  },
+  "terrain_deliverables": {
+    "elevation_raster": {
+      "file_path": "data/output/teesta_elevation.tif",
+      "units": "metres",
+      "format": "GeoTIFF (LZW compressed, horizontal differencing predictor=2, tiled 256x256)",
+      "statistics": {
+        "min_elevation_m": 31.0,
+        "max_elevation_m": 8252.0,
+        "mean_elevation_m": 1917.4,
+        "median_elevation_m": 1117.0,
+        "std_dev_m": 2003.5
+      }
+    },
+    "slope_raster": {
+      "file_path": "data/output/slope.tif",
+      "units": "degrees",
+      "format": "GeoTIFF (LZW compressed, predictor=2, tiled 256x256, aligned cell-for-cell with elevation)",
+      "algorithm": "Horn 8-neighbour weighted spatial gradient over 30m metric UTM 45N grid",
+      "statistics": {
+        "min_slope_deg": 0.0,
+        "max_slope_deg": 77.06,
+        "mean_slope_deg": 15.41,
+        "median_slope_deg": 12.76,
+        "std_dev_deg": 13.95
+      }
+    }
+  },
+  "topographic_stratification": {
+    "elevation_zones": {
+      "low_lying_plains_under_150m": { "area_sq_km": 10199.28, "percentage": 35.63 },
+      "foothills_terai_150_600m": { "area_sq_km": 2461.50, "percentage": 8.60 },
+      "mid_hills_600_2000m": { "area_sq_km": 5090.97, "percentage": 17.78 },
+      "high_himalayan_alpine_over_2000m": { "area_sq_km": 10875.86, "percentage": 37.99 }
+    },
+    "slope_regimes": {
+      "flat_floodplain_under_3deg": { "area_sq_km": 10174.93, "percentage": 35.54 },
+      "gentle_slopes_3_10deg": { "area_sq_km": 3313.58, "percentage": 11.57 },
+      "moderate_slopes_10_25deg": { "area_sq_km": 6738.50, "percentage": 23.54 },
+      "steep_landslide_prone_over_25deg": { "area_sq_km": 8400.60, "percentage": 29.34 }
+    },
+    "vulnerability_indicators": {
+      "high_inundation_accumulation_flat_plain": {
+        "definition": "Elevation < 150m AND Slope < 3°",
+        "area_sq_km": 8999.89,
+        "percentage": 31.44,
+        "significance": "Slow-draining alluvial floodplains vulnerable to prolonged inundation"
+      },
+      "steep_mountain_slope_runoff_hazard": {
+        "definition": "Elevation >= 600m AND Slope >= 25°",
+        "area_sq_km": 8074.13,
+        "percentage": 28.20,
+        "significance": "High-velocity runoff, debris flow initiation, and road network isolation corridors"
+      }
+    }
+  },
+  "processing_lineage": [
+    {
+      "step": 1,
+      "module": "src/data_collection/inspect_tiles.py",
+      "action": "Scan data/raw/srtm/downloaded_tiles/, deduplicate tiles based on spatial key, verify CRS EPSG:4326 and complete Teesta bbox coverage."
+    },
+    {
+      "step": 2,
+      "module": "src/preprocessing/build_dem.py",
+      "action": "Seamlessly mosaic 9 SRTM tiles, crop to [87.70, 26.10, 89.10, 28.10], preserve void sentinels (-32767.0) without zero-substitution, export to data/output/teesta_elevation.tif with LZW compression."
+    },
+    {
+      "step": 3,
+      "module": "src/terrain_analysis/analyze_terrain.py",
+      "action": "Reproject DEM to metric UTM Zone 45N (EPSG:32645, 30m resolution), execute Horn 8-neighbour gradient filter, reproject back to EPSG:4326 grid, save data/output/slope.tif and outputs/reports/terrain_summary.json."
+    },
+    {
+      "step": 4,
+      "module": "src/visualization/generate_maps.py",
+      "action": "Produce 300 DPI publication cartographic figures outputs/maps/elevation_preview.png and outputs/maps/terrain_classification.png."
+    }
+  ],
+  "downstream_integration": {
+    "andhera_radar": "Direct raster alignment with SAR amplitude and interferometric flood masks via EPSG:4326 5040x7200 grid.",
+    "floodwatch_ai": "Consume teesta_elevation.tif, slope.tif, and terrain_summary.json for rescue prioritization and terrain accessibility constraints."
+  }
+}

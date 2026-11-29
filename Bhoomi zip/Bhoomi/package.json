@@ -1,0 +1,20 @@
+{
+  "name": "bhoomi",
+  "version": "1.0.0",
+  "description": "BHOOMI - Teesta Corridor Terrain & Elevation Intelligence Command",
+  "scripts": {
+    "dev": "python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir src",
+    "start": "python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000",
+    "test": "python -m pytest tests/ -v"
+  },
+  "keywords": [
+    "geospatial",
+    "terrain",
+    "elevation",
+    "fastapi",
+    "leaflet",
+    "srtm"
+  ],
+  "author": "",
+  "license": "ISC"
+}

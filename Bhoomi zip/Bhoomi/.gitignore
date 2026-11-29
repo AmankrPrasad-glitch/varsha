@@ -1,0 +1,36 @@
+# Python Bytecode & Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+
+# Large Binary Rasters & Spatial Archives (BHOOMI Raw/Processed Outputs)
+*.tif
+*.tiff
+*.tif.aux.xml
+*.npz
+*.zip
+*.tar.gz
+*.nc
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Environment Variables & Logs
+.env
+*.log
+*.tmp
+
+# Operating System & IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

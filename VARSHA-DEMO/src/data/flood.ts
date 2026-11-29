@@ -1,0 +1,107 @@
+import { FloodPolygonZone, FloodScenarioStat } from '../types';
+
+export const FLOOD_ZONES: FloodPolygonZone[] = [
+  {
+    id: 'fz_jalpaiguri',
+    name: 'Jalpaiguri–Haldibari Alluvial Backwater',
+    aoi: 'teesta_lower',
+    severity: 'SEVERE',
+    areaSqKm: 64.8,
+    meanDepthM: 2.9,
+    confidencePct: 92,
+    sarBackscatterDb: -18.4,
+    coordinates: [
+      [26.61, 88.66],
+      [26.62, 88.76],
+      [26.50, 88.80],
+      [26.44, 88.74],
+      [26.47, 88.65],
+    ],
+  },
+  {
+    id: 'fz_gajoldoba',
+    name: 'Gajoldoba Barrage & Bagrakote Fan Spill',
+    aoi: 'teesta_lower',
+    severity: 'HIGH',
+    areaSqKm: 28.4,
+    meanDepthM: 1.9,
+    confidencePct: 88,
+    sarBackscatterDb: -16.9,
+    coordinates: [
+      [26.82, 88.52],
+      [26.84, 88.61],
+      [26.74, 88.64],
+      [26.72, 88.54],
+    ],
+  },
+  {
+    id: 'fz_teesta_bazar',
+    name: 'Teesta Bazar–Melli Gorge Surge Pool',
+    aoi: 'teesta_middle',
+    severity: 'SEVERE',
+    areaSqKm: 11.2,
+    meanDepthM: 5.6,
+    confidencePct: 94,
+    sarBackscatterDb: -19.1,
+    coordinates: [
+      [27.09, 88.41],
+      [27.09, 88.46],
+      [27.03, 88.46],
+      [27.03, 88.41],
+    ],
+  },
+  {
+    id: 'fz_rangpo_singtam',
+    name: 'Singtam–Rangpo Riverfront Terrace',
+    aoi: 'teesta_middle',
+    severity: 'SEVERE',
+    areaSqKm: 14.6,
+    meanDepthM: 4.5,
+    confidencePct: 91,
+    sarBackscatterDb: -17.8,
+    coordinates: [
+      [27.25, 88.48],
+      [27.25, 88.54],
+      [27.16, 88.55],
+      [27.16, 88.49],
+    ],
+  },
+  {
+    id: 'fz_chungthang',
+    name: 'Chungthang Confluence Surge Basin',
+    aoi: 'teesta_upper',
+    severity: 'HIGH',
+    areaSqKm: 6.3,
+    meanDepthM: 4.5,
+    confidencePct: 86,
+    sarBackscatterDb: -16.5,
+    coordinates: [
+      [27.62, 88.62],
+      [27.62, 88.67],
+      [27.58, 88.67],
+      [27.58, 88.62],
+    ],
+  },
+];
+
+export const FLOOD_SCENARIO_STATS: FloodScenarioStat[] = [
+  { riseM: 0, label: 'Baseline Datum (+0m)', submergedSqKm: 18.4, submergedPct: 0.6, affectedSettlements: 0, severedRoadsKm: 0.0, confidencePct: 96 },
+  { riseM: 3, label: 'Minor Bankfull (+3m)', submergedSqKm: 48.2, submergedPct: 1.7, affectedSettlements: 2, severedRoadsKm: 11.4, confidencePct: 94 },
+  { riseM: 6, label: 'Monsoon Surge (+6m)', submergedSqKm: 125.3, submergedPct: 4.4, affectedSettlements: 6, severedRoadsKm: 44.8, confidencePct: 91 },
+  { riseM: 12, label: 'Major Flood (+12m)', submergedSqKm: 268.9, submergedPct: 9.4, affectedSettlements: 8, severedRoadsKm: 78.2, confidencePct: 87 },
+  { riseM: 18, label: 'Severe GLOF / Extreme (+18m)', submergedSqKm: 412.5, submergedPct: 14.4, affectedSettlements: 9, severedRoadsKm: 114.6, confidencePct: 84 },
+  { riseM: 24, label: 'Catastrophic Surge (+24m)', submergedSqKm: 540.1, submergedPct: 18.9, affectedSettlements: 9, severedRoadsKm: 138.0, confidencePct: 80 },
+  { riseM: 30, label: 'Maximum Envelope (+30m)', submergedSqKm: 642.8, submergedPct: 22.5, affectedSettlements: 9, severedRoadsKm: 152.4, confidencePct: 76 },
+];
+
+export const SAR_COMPARISON_METRICS = {
+  preEventDate: '2023-09-28',
+  postEventDate: '2023-10-05',
+  sensor: 'Copernicus Sentinel-1A IW GRD (VV/VH) — SIMULATED DEMO',
+  backscatterThresholdDb: -16.0,
+  changeThresholdDb: -3.0,
+  radarShadowScreenedSqKm: 342.6,
+  permanentRiverbedSqKm: 18.4,
+  anomalousFloodExtentSqKm: 125.3,
+  overallConfidencePct: 91,
+};

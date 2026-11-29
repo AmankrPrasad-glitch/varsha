@@ -1,0 +1,149 @@
+{
+  "api_name": "BHOOMI Terrain Intelligence API",
+  "version": "1.0.0",
+  "protocol": "HTTP/REST & Direct Python Import",
+  "study_area": {
+    "name": "Teesta River Corridor (Sikkim to North Bengal)",
+    "bounding_box_wgs84": {
+      "west_lon": 87.70,
+      "south_lat": 26.10,
+      "east_lon": 89.10,
+      "north_lat": 28.10
+    },
+    "grid_dimensions": {
+      "width_columns": 5040,
+      "height_rows": 7200,
+      "total_pixels": 36288000
+    },
+    "spatial_reference": "EPSG:4326 (WGS 84 2D)",
+    "pixel_resolution": "~0.0002778° (~30.8m ground spacing)"
+  },
+  "deliverable_file_paths": {
+    "elevation_geotiff": "data/output/teesta_elevation.tif",
+    "slope_geotiff": "data/output/slope.tif",
+    "metadata_json": "outputs/metadata/terrain_metadata.json",
+    "summary_json": "outputs/reports/terrain_summary.json"
+  },
+  "direct_python_interface": {
+    "module": "src.api.terrain_service",
+    "classes_and_functions": [
+      {
+        "name": "get_terrain_service()",
+        "description": "Returns cached singleton instance of TerrainQueryService preloaded in memory."
+      },
+      {
+        "name": "query_point(lat: float, lon: float, name: Optional[str] = None, local_window_radius: int = 8) -> dict",
+        "description": "Sub-millisecond point lookup returning elevation, slope, classification, local relief, and hazard flags."
+      },
+      {
+        "name": "query_batch(points: List[dict]) -> dict",
+        "description": "Processes multiple coordinates and computes comparative relative elevation differences."
+      }
+    ]
+  },
+  "rest_endpoints": [
+    {
+      "path": "/health",
+      "method": "GET",
+      "description": "Monitors service readiness, confirms preloaded raster grids, and returns grid dimensions.",
+      "response_schema": {
+        "module": "string (BHOOMI)",
+        "service": "string",
+        "status": "string (healthy)",
+        "raster_grid": {
+          "dimensions": { "width_columns": 5040, "height_rows": 7200, "total_cells": 36288000 },
+          "crs": "string (EPSG:4326)",
+          "resolution": { "x_deg": "float", "y_deg": "float", "nominal_ground_spacing": "string" },
+          "bounding_box_wgs84": { "west_lon": 87.7, "south_lat": 26.1, "east_lon": 89.1, "north_lat": 28.1 }
+        },
+        "active_deliverables": {
+          "elevation_raster": "teesta_elevation.tif",
+          "slope_raster": "slope.tif",
+          "metadata_record": "terrain_metadata.json"
+        }
+      }
+    },
+    {
+      "path": "/terrain/point",
+      "method": "GET",
+      "description": "Queries bare-earth elevation and slope metrics for an exact coordinate inside the Teesta corridor.",
+      "parameters": [
+        { "name": "lat", "type": "float", "required": true, "description": "Latitude in decimal degrees (26.10 to 28.10)" },
+        { "name": "lon", "type": "float", "required": true, "description": "Longitude in decimal degrees (87.70 to 89.10)" },
+        { "name": "name", "type": "string", "required": false, "description": "Settlement or asset label" },
+        { "name": "window_radius", "type": "integer", "required": false, "default": 8, "description": "Local relief window radius in pixels (~30m/pixel)" }
+      ],
+      "response_schema": {
+        "name": "string or null",
+        "latitude": "float",
+        "longitude": "float",
+        "grid_index": { "row": "int", "column": "int" },
+        "valid": "boolean",
+        "elevation": {
+          "value_m": "float (elevation in metres above mean sea level)",
+          "unit": "metres",
+          "zone": "string (e.g. Low-lying plains < 150m, Foothills 150-600m, Mid-hills 600-2000m, High Himalayan alpine > 2000m)"
+        },
+        "slope": {
+          "value_deg": "float (slope in degrees 0 to 90)",
+          "unit": "degrees",
+          "regime": "string (e.g. Flat < 3°, Gentle 3-10°, Moderate 10-25°, Steep > 25°)"
+        },
+        "local_relief_context": {
+          "window_pixels": "string (e.g. 17x17)",
+          "approx_diameter_m": "int (~500m)",
+          "local_min_m": "float",
+          "local_max_m": "float",
+          "local_mean_m": "float",
+          "difference_from_local_mean_m": "float (+ = local ridge/promontory, - = local depression/thalweg)"
+        },
+        "terrain_indicators": {
+          "is_flat_high_ground": "boolean (elev > 150m and slope < 3°: potential safe helicopter landing zone HLZ)",
+          "is_steep_corridor": "boolean (slope >= 25°: high debris flow / landslide road severance hazard)",
+          "is_low_lying_inundation_prone": "boolean (elev < 150m and slope < 3°: high water accumulation zone)",
+          "local_topographic_position": "string"
+        }
+      },
+      "error_responses": {
+        "400": "CoordinateOutOfBounds: Coordinates fall outside the study bounding box [26.10°N–28.10°N, 87.70°E–89.10°E]."
+      }
+    },
+    {
+      "path": "/terrain/batch",
+      "method": "POST",
+      "description": "Accepts a list of named coordinates and returns point metrics alongside comparative relative relief.",
+      "request_body_schema": {
+        "points": [
+          { "name": "string", "lat": "float", "lon": "float" }
+        ],
+        "window_radius": "int (default 8)"
+      },
+      "response_schema": {
+        "total_queried": "int",
+        "successful_queries": "int",
+        "results": "array of point query results",
+        "relative_elevation_analysis": {
+          "lowest_point": { "name": "string", "elevation_m": "float" },
+          "highest_point": { "name": "string", "elevation_m": "float" },
+          "elevation_span_m": "float",
+          "relative_height_above_minimum_m": { "<point_name>": "float delta" }
+        }
+      }
+    },
+    {
+      "path": "/terrain/metadata",
+      "method": "GET",
+      "description": "Returns full JSON metadata record with complete dataset lineage and study corridor statistics."
+    }
+  ],
+  "downstream_system_guidelines": {
+    "andhera_radar": {
+      "use_case": "Cloud-penetrating SAR water surface mapping",
+      "guidance": "Directly stack Sentinel-1 GRD SAR scenes against teesta_elevation.tif and slope.tif. Use slope >= 25° to mask out radar shadow/layover false positives in mountain gorges. Use is_low_lying_inundation_prone to validate specular water reflection."
+    },
+    "floodwatch_ai": {
+      "use_case": "Rescue priority scoring & evacuation routing",
+      "guidance": "Query /terrain/batch with village settlements and road bridge crossings. Points with is_flat_high_ground=true serve as candidate Helicopter Landing Zones (HLZ). Points with is_steep_corridor=true intersecting highway NH-10 flag critical landslide road severance risks."
+    }
+  }
+}

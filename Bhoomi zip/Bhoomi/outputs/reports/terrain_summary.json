@@ -1,0 +1,93 @@
+{
+  "study_area": {
+    "name": "Teesta River Corridor (Sikkim to North Bengal)",
+    "bbox": {
+      "west_lon": 87.7,
+      "south_lat": 26.1,
+      "east_lon": 89.1,
+      "north_lat": 28.1
+    },
+    "total_area_sq_km": 28627.61,
+    "total_valid_pixels": 33696439
+  },
+  "elevation_zones": {
+    "low_lying_plains": {
+      "label": "Low-lying Plains (< 150m)",
+      "pixel_count": 11938956,
+      "area_sq_km": 10199.28,
+      "percentage": 35.63
+    },
+    "foothills_terai": {
+      "label": "Foothills / Terai (150m - 600m)",
+      "pixel_count": 2892162,
+      "area_sq_km": 2461.5,
+      "percentage": 8.6
+    },
+    "mid_hills": {
+      "label": "Mid-hills (600m - 2000m)",
+      "pixel_count": 5995588,
+      "area_sq_km": 5090.97,
+      "percentage": 17.78
+    },
+    "high_himalayan": {
+      "label": "High Himalayan Alpine (> 2000m)",
+      "pixel_count": 12869733,
+      "area_sq_km": 10875.86,
+      "percentage": 37.99
+    }
+  },
+  "slope_regimes": {
+    "flat_floodplain": {
+      "label": "Flat / Floodplain (< 3\u00b0)",
+      "pixel_count": 11917452,
+      "area_sq_km": 10174.93,
+      "percentage": 35.54
+    },
+    "gentle": {
+      "label": "Gentle Slopes (3\u00b0 - 10\u00b0)",
+      "pixel_count": 3903874,
+      "area_sq_km": 3313.58,
+      "percentage": 11.57
+    },
+    "moderate": {
+      "label": "Moderate Slopes (10\u00b0 - 25\u00b0)",
+      "pixel_count": 7955659,
+      "area_sq_km": 6738.5,
+      "percentage": 23.54
+    },
+    "steep_landslide_prone": {
+      "label": "Steep / Landslide-prone (> 25\u00b0)",
+      "pixel_count": 9919454,
+      "area_sq_km": 8400.6,
+      "percentage": 29.34
+    }
+  },
+  "susceptibility_indicators": {
+    "high_inundation_accumulation_flat_plain": {
+      "criteria": "Elevation < 150m AND Slope < 3\u00b0",
+      "area_sq_km": 8999.89,
+      "percentage": 31.44
+    },
+    "landslide_and_rapid_runoff_hillslope": {
+      "criteria": "Elevation >= 600m AND Slope >= 25\u00b0",
+      "area_sq_km": 8074.13,
+      "percentage": 28.2
+    }
+  },
+  "terrain_statistics": {
+    "elevation": {
+      "min_m": 31.0,
+      "max_m": 8214.0,
+      "mean_m": 1890.6,
+      "median_m": 1117.0,
+      "std_m": 2003.5
+    },
+    "slope": {
+      "min_deg": 0.0,
+      "max_deg": 77.06,
+      "mean_deg": 15.41,
+      "median_deg": 12.76,
+      "std_deg": 13.95
+    }
+  }
+}
